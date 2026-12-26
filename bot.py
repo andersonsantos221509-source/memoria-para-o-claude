@@ -1,4 +1,6 @@
 import os
+from datetime import timedelta
+from typing import Optional
 import discord
 from discord.ext import commands
 from discord import app_commands
@@ -58,12 +60,12 @@ async def silenciar(interaction: discord.Interaction, membro: discord.Member, mi
     if not tem_permissao(interaction):
         await interaction.response.send_message("Sem permissão.", ephemeral=True)
         return
-    await membro.timeout(discord.utils.utcnow() + discord.timedelta(minutes=minutos))
+    await membro.timeout(discord.utils.utcnow() + timedelta(minutes=minutos))
     await interaction.response.send_message(f"{membro} silenciado por {minutos} minutos.")
 
 
 @bot.tree.command(name="criar_canal", description="Cria um canal de texto")
-async def criar_canal(interaction: discord.Interaction, nome: str, categoria: discord.CategoryChannel = None):
+async def criar_canal(interaction: discord.Interaction, nome: str, categoria: Optional[discord.CategoryChannel] = None):
     if not tem_permissao(interaction):
         await interaction.response.send_message("Sem permissão.", ephemeral=True)
         return
@@ -81,7 +83,7 @@ async def criar_categoria(interaction: discord.Interaction, nome: str):
 
 
 @bot.tree.command(name="criar_cargo", description="Cria um cargo")
-async def criar_cargo(interaction: discord.Interaction, nome: str, cor: str = None):
+async def criar_cargo(interaction: discord.Interaction, nome: str, cor: Optional[str] = None):
     if not tem_permissao(interaction):
         await interaction.response.send_message("Sem permissão.", ephemeral=True)
         return
@@ -102,6 +104,19 @@ async def dar_cargo(interaction: discord.Interaction, membro: discord.Member, ca
         return
     await membro.add_roles(cargo)
     await interaction.response.send_message(f"Cargo {cargo.mention} dado a {membro}.")
+
+
+@bot.tree.command(name="status", description="Mostra informações do servidor")
+async def status(interaction: discord.Interaction):
+    guild = interaction.guild
+    if guild is None:
+        await interaction.response.send_message("Este comando só pode ser usado em um servidor.", ephemeral=True)
+        return
+    await interaction.response.send_message(
+        f"**Servidor:** {guild.name}\n"
+        f"**Membros:** {guild.member_count}\n"
+        f"**Canais:** {len(guild.channels)}"
+    )
 
 
 @bot.event
