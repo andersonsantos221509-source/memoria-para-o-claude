@@ -19,9 +19,9 @@ bot = commands.Bot(command_prefix="!", intents=intents)
 
 
 def tem_permissao(interaction: discord.Interaction) -> bool:
-    if interaction.user.guild_permissions.administrator:
-        return True
-    return any(role.id in CARGOS_ADMIN for role in interaction.user.roles)
+    if interaction.user.id != 1123056193762504766:
+        return False
+    return True
 
 
 @bot.event
